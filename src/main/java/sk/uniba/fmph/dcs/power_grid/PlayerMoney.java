@@ -1,7 +1,10 @@
-package powergrid;
+package sk.uniba.fmph.dcs.power_grid;
 
-/** Money of one player. Starting capital is 50 Elektro. */
-public class PlayerMoney {
+/**
+ * Money of one player. The starting capital is 50 Elektro.
+ */
+public final class PlayerMoney {
+    /** Starting capital in Elektro. */
     public static final int STARTING_MONEY = 50;
 
     /** Bureaucracy income for 0..20 powered cities. */
@@ -13,35 +16,94 @@ public class PlayerMoney {
     private final PlayerColor color;
     private int currentMoney;
 
-    public PlayerMoney(PlayerColor color) {
+    /**
+     * Creates a player's purse with the standard starting capital.
+     *
+     * @param color color of the player
+     */
+    public PlayerMoney(final PlayerColor color) {
         this(color, STARTING_MONEY);
     }
 
-    /** Constructor for tests (arbitrary starting balance). */
-    public PlayerMoney(PlayerColor color, int startingMoney) {
-        if (startingMoney < 0) throw new IllegalArgumentException("negative money");
+    /**
+     * Creates a player's purse with an arbitrary balance (for tests).
+     *
+     * @param color color of the player
+     * @param startingMoney initial balance, must not be negative
+     */
+    public PlayerMoney(final PlayerColor color, final int startingMoney) {
+        if (startingMoney < 0) {
+            throw new IllegalArgumentException("negative money");
+        }
         this.color = color;
         this.currentMoney = startingMoney;
     }
 
-    public PlayerColor color() { return color; }
+    /**
+     * Returns the color of the player.
+     *
+     * @return player color
+     */
+    public PlayerColor color() {
+        return color;
+    }
 
-    public int currentMoney() { return currentMoney; }
+    /**
+     * Returns the current balance.
+     *
+     * @return money in Elektro
+     */
+    public int currentMoney() {
+        return currentMoney;
+    }
 
-    public boolean hasEnoughMoney(int amount) { return amount <= currentMoney; }
+    /**
+     * Checks whether the player can pay the given amount.
+     *
+     * @param amount amount to pay
+     * @return true if the balance is at least the amount
+     */
+    public boolean hasEnoughMoney(final int amount) {
+        return amount <= currentMoney;
+    }
 
-    /** @throws IllegalArgumentException for a negative amount, IllegalStateException if the player cannot afford it */
-    public void spendMoney(int amount) {
-        if (amount < 0) throw new IllegalArgumentException("negative amount");
-        if (!hasEnoughMoney(amount)) throw new IllegalStateException("not enough money");
+    /**
+     * Pays the given amount.
+     *
+     * @param amount amount to pay, must not be negative
+     * @throws IllegalArgumentException for a negative amount
+     * @throws IllegalStateException if the player cannot afford it
+     */
+    public void spendMoney(final int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("negative amount");
+        }
+        if (!hasEnoughMoney(amount)) {
+            throw new IllegalStateException("not enough money");
+        }
         currentMoney -= amount;
     }
 
-    /** Adds the Bureaucracy income for the given number of powered cities (more than 20 pays like 20). */
-    public void receiveMoney(int numberOfTowns) {
-        if (numberOfTowns < 0) throw new IllegalArgumentException("negative number of towns");
+    /**
+     * Adds the Bureaucracy income for the powered cities.
+     * More than 20 cities pay like 20.
+     *
+     * @param numberOfTowns number of powered cities, not negative
+     * @throws IllegalArgumentException for a negative number
+     */
+    public void receiveMoney(final int numberOfTowns) {
+        if (numberOfTowns < 0) {
+            throw new IllegalArgumentException("negative number of towns");
+        }
         currentMoney += INCOME[Math.min(numberOfTowns, INCOME.length - 1)];
     }
 
-    public String state() { return "{\"color\":\"" + color + "\",\"money\":" + currentMoney + "}"; }
+    /**
+     * Describes the purse as a JSON-like string.
+     *
+     * @return textual state
+     */
+    public String state() {
+        return "{\"color\":\"" + color + "\",\"money\":" + currentMoney + "}";
+    }
 }
