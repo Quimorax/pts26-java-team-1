@@ -100,13 +100,21 @@ public final class PlayerBoardFacadeImpl implements PlayerBoardPort {
     public Optional<RequestError> removePowerPlant(
             final PowerPlantNumber number,
             final List<Resource> removedResources) {
-        if (resources.removePowerPlant(number, removedResources)) {
+        final List<Resource> held = resources.resources();
+        if (!ResourceLists.containsAll(held, removedResources)) {
+            return Optional.of(new RequestError(
+                "You cannot discard resources you do not own."));
+        }
+        // the player says what he throws away; everything else is kept
+        final List<Resource> toKeep =
+            ResourceLists.minus(held, removedResources);
+        if (resources.removePowerPlant(number, toKeep)) {
             return Optional.empty();
         }
         return Optional.of(new RequestError("Cannot remove power plant "
             + number.number() + ": it must be an old plant of the player "
-            + "who has 4 plants, and the kept resources must be owned and "
-            + "fit on the remaining plants."));
+            + "who has 4 plants, and the resources he keeps must fit on "
+            + "the remaining plants."));
     }
 
     @Override
